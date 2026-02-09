@@ -12,3 +12,55 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum WatchListStatus {
+  PLANNED
+  WATCHING
+  COMPLETED
+  DROPPED
+}
+
+// users to movies to watchlist
+
+
+model User {
+  id String @id @default(uuid())
+  name String
+  email String @unique
+  password String
+  createdAt DateTime @default(now())
+  watchListItems WatchListItem[]
+  movies Movie[] @relation("MovieCreator")// opposite relation for Movie.creator
+}
+
+model Movie {
+  id String @id @default(uuid())
+  title String
+  overview String?
+  releaseYear Int
+  genres String[] @default([])
+  runtime Int?
+  postedUrl String?
+  createdBy String
+  createdAt DateTime @default(now())
+
+  // opposite relation for WatchListItem.movie
+  watchListItems WatchListItem[]
+
+  creator User @relation("MovieCreator", fields: [createdBy], references: [id], onDelete: Cascade)
+}
+
+model WatchListItem {
+  id String @id @default(uuid())
+  userId String
+  movieId String
+  status WatchListStatus @default(PLANNED)
+  rating Int?
+  notes String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  //creating relations between tables
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+}
